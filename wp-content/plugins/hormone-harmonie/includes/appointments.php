@@ -56,7 +56,43 @@ function hh_ap_email($booking){
  $text="Votre consultation est confirmée.\nRéférence : ".$booking['reference']."\n".$slot['name']."\n".wp_date('d/m/Y H:i',$slot['starts'],new DateTimeZone('Europe/Brussels'))." (heure de Bruxelles)\nMontant : ".number_format($booking['cents']/100,2,',',' ')." EUR\n";
  $text.="Votre réservation : ".hh_ap_link($booking['token'])."\n";
  // No questionnaire or document attachment is sent by e-mail.
- if(wp_mail($booking['email'],'Confirmation de consultation — Hormone & Harmonie',$text))$wpdb->update($b,array('email_sent'=>time(),'email_lock'=>null),array('id'=>$booking['id']));else $wpdb->update($b,array('email_lock'=>null),array('id'=>$booking['id']));
+ $progress_key = 'hh_ap_customer_mail_' . (int) $booking['id'];
+ try {
+     if (!get_option($progress_key)) {
+         if (!wp_mail($booking['email'], 'Confirmation de consultation — Hormone & Harmonie', $text)) {
+             // Still notify the practice if the customer address rejects the message.
+             $customer_sent = false;
+         } else {
+             update_option($progress_key, true, false);
+             $customer_sent = true;
+         }
+     } else {
+         $customer_sent = true;
+     }
+
+     $office_key = 'hh_ap_practice_mail_' . (int) $booking['id'];
+     $office_sent = (bool) get_option($office_key);
+     if (!$office_sent && class_exists(\WPMailSMTP\Options::class)) {
+         $recipient = \WPMailSMTP\Options::init()->get('mail', 'from_email');
+         if (is_email($recipient)) {
+             $message = sprintf(
+                 "Une consultation a été confirmée.\nRéférence : %s\nCréneau : %s (heure de Bruxelles)\n",
+                 $booking['reference'],
+                 wp_date('d/m/Y à H:i', $slot['starts'], new DateTimeZone('Europe/Brussels'))
+             );
+             $office_sent = wp_mail($recipient, 'Nouvelle consultation confirmée — Hormone & Harmonie', $message);
+             if ($office_sent) {
+                 update_option($office_key, true, false);
+             }
+         }
+     }
+     if ($customer_sent && $office_sent && $wpdb->update($b, array('email_sent'=>time()), array('id'=>$booking['id'])) === 1) {
+         delete_option($progress_key);
+         delete_option($office_key);
+     }
+ } finally {
+     $wpdb->update($b, array('email_lock'=>null), array('id'=>$booking['id']));
+ }
 }
 require_once __DIR__.'/appointments-payments.php';
 require_once __DIR__.'/appointments-admin.php';

@@ -12,6 +12,17 @@ function hh_seo_local() {
         || in_array($host,array('localhost','127.0.0.1','::1'),true)
         || str_ends_with($host,'.local') || str_ends_with($host,'.test');
 }
+function hh_enable_public_indexing_on_launch() {
+    $host = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
+    if ($host !== 'hharmonie.com' || hh_seo_local() || get_option('hh_public_indexing_launched')) {
+        return;
+    }
+    update_option('blog_public', '1');
+    if ((string) get_option('blog_public') === '1') {
+        update_option('hh_public_indexing_launched', '1');
+    }
+}
+add_action('init', 'hh_enable_public_indexing_on_launch', 1);
 function hh_seo_private_ids() {
     $ids=get_option('hh_page_ids',array());$private=array();
     foreach(array('cart','checkout','account') as $key)if(!empty($ids[$key]))$private[]=(int)$ids[$key];
@@ -31,6 +42,7 @@ add_filter('wp_sitemaps_posts_query_args',function($args,$type){
     return $args;
 },10,2);
 add_filter('document_title_parts',function($parts){
+    if(is_front_page())unset($parts['tagline']);
     if(is_front_page())$parts['title']='Hormone & Harmonie — Naturopathie, fertilité et équilibre hormonal';
     return $parts;
 });

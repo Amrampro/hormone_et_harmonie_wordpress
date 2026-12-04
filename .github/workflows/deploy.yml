@@ -18,6 +18,7 @@ jobs:
         run: |
           set -euo pipefail
           php -v
+          php deploy/test-production.php
           find wp-content -name '*.php' -print0 | xargs -0 -n1 php -l
           find wp-content -name '*.js' -print0 | xargs -0 -n1 node --check
           bash -n deploy/apply.sh

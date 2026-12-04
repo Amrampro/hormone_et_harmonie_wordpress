@@ -72,8 +72,8 @@ function hh_ap_email($booking){
 
      $office_key = 'hh_ap_practice_mail_' . (int) $booking['id'];
      $office_sent = (bool) get_option($office_key);
-     if (!$office_sent && class_exists(\WPMailSMTP\Options::class)) {
-         $recipient = \WPMailSMTP\Options::init()->get('mail', 'from_email');
+     if (!$office_sent) {
+         $recipient = hh_practice_notification_email();
          if (is_email($recipient)) {
              $message = sprintf(
                  "Une consultation a été confirmée.\nRéférence : %s\nCréneau : %s (heure de Bruxelles)\n",

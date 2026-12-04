@@ -1,5 +1,23 @@
 <?php
 defined('ABSPATH') || exit;
+function hh_practice_notification_email() {
+    if (!class_exists(\WPMailSMTP\Options::class)) {
+        return '';
+    }
+    $address = \WPMailSMTP\Options::init()->get('mail', 'from_email');
+    return is_email($address) ? $address : '';
+}
+
+add_filter('woocommerce_email_recipient_new_order', function ($recipients) {
+    $address = hh_practice_notification_email();
+    $existing = array_map('trim', explode(',', $recipients));
+    if (!$address || in_array(strtolower($address), array_map('strtolower', $existing), true)) {
+        return $recipients;
+    }
+    $existing[] = $address;
+    return implode(', ', array_filter($existing));
+});
+
 require_once __DIR__.'/commerce-rules.php';
 // Require the full address/relay selection step before payment.
 add_filter('wc_stripe_show_payment_request_on_cart','__return_false',999);

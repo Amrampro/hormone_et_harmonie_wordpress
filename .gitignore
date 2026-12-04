@@ -1,0 +1,23 @@
+# Only application code is versioned. Runtime data and secrets stay private.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/.github/
+!/deploy/
+!/wp-content/
+/wp-content/*
+!/wp-content/plugins/
+!/wp-content/themes/
+/wp-content/plugins/*
+!/wp-content/plugins/hormone-harmonie/
+/wp-content/themes/*
+!/wp-content/themes/hormone-harmonie/
+**/.env*
+**/*.sql
+**/*.log
+**/*.bak
+**/*.pem
+**/*.key
+**/node_modules/
+**/wp-config.php

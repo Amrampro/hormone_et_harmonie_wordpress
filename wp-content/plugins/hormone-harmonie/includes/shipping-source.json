@@ -1,0 +1,26 @@
+{
+  "home_delivery": {
+    "threshold": null,
+    "rates": {
+      "BE": 810,
+      "DE": 1430,
+      "FR": 1390,
+      "IT": 1653,
+      "LU": 1390,
+      "NL": 1650
+    }
+  },
+  "mondial_relay": {
+    "threshold": 12000,
+    "rates": {
+      "BE": 430,
+      "ES": 730,
+      "FR": 550,
+      "IT": 730,
+      "LU": 480,
+      "NL": 480,
+      "PL": 1050,
+      "PT": 730
+    }
+  }
+}
